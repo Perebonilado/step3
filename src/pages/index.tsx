@@ -1,115 +1,129 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+"use client";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import React from "react";
+import CheckoutModal from "@/components/CheckoutModal";
+import Container from "@/components/Container";
+import Header from "@/components/Header";
+import Product from "@/components/Product";
+import { CartItem } from "@/models/Cart";
+import { ProductModel } from "@/models/Product";
+import { NextPage } from "next";
+import { useState } from "react";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const Home: NextPage = () => {
+  const [products, setProducts] = useState<ProductModel[]>([
+    {
+      id: "124",
+      image: "/soap.jpg",
+      title: "Dove soap",
+      description:
+        "Gently cleanses and nourishes your skin with natural oils for a soft, fresh glow.",
+      price: 39.99,
+    },
+    {
+      id: "125",
+      image: "/deodorant.jpg",
+      title: "Axe Deo",
+      description:
+        "Gently cleanses and nourishes your skin with natural oils for a soft, fresh glow.",
+      price: 99.99,
+    },
+  ]);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [cart, SetCart] = useState<CartItem[]>([]);
 
-export default function Home() {
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20`}
-    >
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
+    <>
+      <CheckoutModal
+        cartItems={cart}
+        isOpen={isCheckoutOpen}
+        onCheckout={() => {}}
+        onClose={() => {
+          setIsCheckoutOpen(false);
+        }}
+        onRemoveItem={(productId) => {
+          SetCart((cart) => {
+            return cart.filter((item) => item.productId !== productId);
+          });
+        }}
+        onUpdateQuantity={(productId, newQuantity) => {
+          SetCart((cart) => {
+            return cart.map((item) => {
+              if (item.productId === productId) {
+                return {
+                  ...item,
+                  quantity: newQuantity,
+                };
+              }
+
+              return item;
+            });
+          });
+        }}
+      />
+      <div className="pb-10">
+        <Header
+          handleOpenCheckout={() => {
+            setIsCheckoutOpen(true);
+          }}
+          totalItems={cart.reduce((acc, curVal) => {
+            return acc + curVal.quantity;
+          }, 0)}
         />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/pages/index.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <Container>
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            {products.map((product) => {
+              return (
+                <Product
+                  {...product}
+                  key={product.id}
+                  onAddToCart={(id, quantity) => {
+                    const existingCartItem = cart.find(
+                      (item) => item.productId === id
+                    );
+                    if (existingCartItem) {
+                      const newQuantity = existingCartItem.quantity + quantity;
+                      const mutatedItem = {
+                        ...existingCartItem,
+                        quantity: newQuantity,
+                      };
+                      SetCart((value) => {
+                        const filteredOutExisting = value.filter(
+                          (item) => item.productId !== mutatedItem.productId
+                        );
+                        const withUpdatedItem = [
+                          mutatedItem,
+                          ...filteredOutExisting,
+                        ];
+                        return withUpdatedItem;
+                      });
+                    } else {
+                      const productToAdd = products.find(
+                        (product) => product.id === id
+                      );
+                      if (!productToAdd) {
+                        return;
+                      }
+
+                      const newCartItem: CartItem = {
+                        image: productToAdd.image,
+                        price: productToAdd.price,
+                        productId: productToAdd.id,
+                        quantity,
+                        title: productToAdd.title,
+                      };
+
+                      SetCart([newCartItem, ...cart]);
+                    }
+                  }}
+                />
+              );
+            })}
+          </div>
+        </Container>
+      </div>
+    </>
   );
-}
+};
+
+export default Home;

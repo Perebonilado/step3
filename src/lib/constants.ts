@@ -1,0 +1,1 @@
+export const SALES_TAX_PERCENTAGE = 12.5
